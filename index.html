@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Noise of the Body</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+</head>
+<body>
+
+<button id="play">Play</button>
+
+<script>
+const health = {
+  sleep: "good",
+  stress: "high",
+  hydration: "low",
+  energy: "moderate"
+};
+
+function mapToMusic(h) {
+  const tempo = { low: 60, medium: 70, high: 90 }[h.stress] || 70;
+  const notes = {
+    poor: ["A3","C4"],
+    good: ["A3","C4","E4","D4","C4"]
+  }[h.sleep] || ["A3","C4"];
+
+  return { tempo, notes };
+}
+
+const music = mapToMusic(health);
+
+const synth = new Tone.Synth({
+  oscillator: { type: "sine" },
+  envelope: { attack: 0.6, release: 2 }
+}).toDestination();
+
+Tone.Transport.bpm.value = music.tempo;
+
+const seq = new Tone.Sequence((time, note) => {
+  synth.triggerAttackRelease(note, "8n", time);
+}, music.notes, "4n");
+
+document.getElementById("play").onclick = async () => {
+  await Tone.start();
+  Tone.Transport.start();
+  seq.start(0);
+};
+</script>
+
+</body>
+</html>
